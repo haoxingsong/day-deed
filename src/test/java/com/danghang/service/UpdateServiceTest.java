@@ -39,7 +39,8 @@ class UpdateServiceTest {
                   "body": "本次更新：自动更新。",
                   "assets": [
                     {"name": "source.zip", "browser_download_url": "https://example.com/source.zip", "size": 10},
-                    {"name": "DangHang-1.2.0.msi", "browser_download_url": "https://example.com/DangHang-1.2.0.msi",
+                    {"id": 42, "name": "DangHang-1.2.0.msi",
+                     "browser_download_url": "https://example.com/DangHang-1.2.0.msi",
                      "size": 1234, "digest": "sha256:abcd"}
                   ]
                 }
@@ -52,7 +53,29 @@ class UpdateServiceTest {
         assertEquals("https://example.com/DangHang-1.2.0.msi", info.msiUrl());
         assertEquals(1234, info.msiSize());
         assertEquals("sha256:abcd", info.digest());
+        assertEquals(42, info.assetId());
         assertEquals("本次更新：自动更新。", info.notes());
+    }
+
+    @Test
+    void downloadPrefersApiAssetEndpoint() {
+        UpdateInfo info = new UpdateInfo("1.2.0", "", "https://example.com/release", 
+                "https://github.com/x/y/releases/download/v1.2.0/DangHang-1.2.0.msi",
+                "DangHang-1.2.0.msi", 100, "", 42);
+        var sources = UpdateService.downloadSources(info);
+        assertEquals(2, sources.size());
+        assertTrue(sources.get(0).endsWith("/releases/assets/42"));
+        assertTrue(sources.get(1).endsWith(".msi"));
+    }
+
+    @Test
+    void downloadFallsBackToBrowserUrlWithoutAssetId() {
+        UpdateInfo info = new UpdateInfo("1.2.0", "", "https://example.com/release",
+                "https://github.com/x/y/releases/download/v1.2.0/DangHang-1.2.0.msi",
+                "DangHang-1.2.0.msi", 100, "", 0);
+        var sources = UpdateService.downloadSources(info);
+        assertEquals(1, sources.size());
+        assertTrue(sources.get(0).endsWith(".msi"));
     }
 
     @Test

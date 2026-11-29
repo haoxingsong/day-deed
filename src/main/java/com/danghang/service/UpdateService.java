@@ -42,7 +42,7 @@ public final class UpdateService {
 
     /** 一个可用更新：版本号、发布说明、MSI 下载地址与校验信息。 */
     public record UpdateInfo(String version, String notes, String releaseUrl,
-                             String msiUrl, String msiName, long msiSize, String digest) {
+                             String msiUrl, String msiName, long msiSize, String digest, long assetId) {
     }
 
     /** 查询最新发布；有新版本时返回信息，否则返回空。 */
@@ -91,52 +91,50 @@ public final class UpdateService {
                     msiUrl,
                     msi.path("name").asText("DangHang-" + version + ".msi"),
                     msi.path("size").asLong(0),
-                    msi.path("digest").asText("")));
+                    msi.path("digest").asText(""),
+                    msi.path("id").asLong(0)));
         } catch (IOException e) {
             return Optional.empty();
         }
     }
 
-    /** 下载安装包，边下载边回报进度；校验大小、SHA-256 与 MSI 文件头。 */
+    /** 下载安装包，支持断点续传与最多 3 次重试；最后校验大小、SHA-256 与 MSI 文件头。 */
     public void download(UpdateInfo info, Path destination, DoubleConsumer progress)
             throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(info.msiUrl()))
-                .header("User-Agent", "DangHang-Updater")
-                .timeout(Duration.ofMinutes(10))
-                .GET()
-                .build();
-        HttpResponse<InputStream> response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        if (response.statusCode() != 200) {
-            throw new IOException("下载安装包失败，HTTP " + response.statusCode());
-        }
-        long total = response.headers().firstValueAsLong("content-length").orElse(info.msiSize());
-        MessageDigest sha = sha256();
-        try (InputStream in = response.body(); OutputStream out = Files.newOutputStream(destination)) {
-            byte[] buffer = new byte[64 * 1024];
-            long read = 0;
-            int n;
-            while ((n = in.read(buffer)) != -1) {
-                out.write(buffer, 0, n);
-                if (sha != null) {
-                    sha.update(buffer, 0, n);
-                }
-                read += n;
-                if (progress != null && total > 0) {
-                    progress.accept(Math.min(1d, (double) read / total));
+        List<String> sources = downloadSources(info);
+        IOException lastError = null;
+        for (String source : sources) {
+            boolean apiAsset = source.contains("api.github.com/repos/");
+            for (int attempt = 1; attempt <= 2; attempt++) {
+                try {
+                    downloadOnce(info, source, apiAsset, destination, progress);
+                    lastError = null;
+                    break;
+                } catch (IOException e) {
+                    lastError = e;
+                    if (attempt < 2) {
+                        Thread.sleep(1200L * attempt);
+                    }
                 }
             }
-        } catch (IOException e) {
+            if (lastError == null) {
+                break;
+            }
+        }
+        if (lastError != null) {
             deleteQuietly(destination);
-            throw e;
+            throw lastError;
         }
 
-        if (info.msiSize() > 0 && Files.size(destination) != info.msiSize()) {
+        long size = Files.size(destination);
+        if (info.msiSize() > 0 && size != info.msiSize()) {
             deleteQuietly(destination);
             throw new IOException("安装包大小与发布信息不一致，已取消更新");
         }
-        if (sha != null && info.digest() != null && info.digest().startsWith("sha256:")) {
-            String actual = HexFormat.of().formatHex(sha.digest());
-            if (!actual.equalsIgnoreCase(info.digest().substring("sha256:".length()))) {
+        if (info.digest() != null && info.digest().startsWith("sha256:")) {
+            String actual = sha256Of(destination);
+            if (actual != null
+                    && !actual.equalsIgnoreCase(info.digest().substring("sha256:".length()))) {
                 deleteQuietly(destination);
                 throw new IOException("安装包校验失败，已取消更新");
             }
@@ -147,6 +145,80 @@ public final class UpdateService {
         }
         if (progress != null) {
             progress.accept(1d);
+        }
+    }
+
+    /** 下载地址：优先走 GitHub API 资产接口，避免部分网络下 github.com 不可达。 */
+    static List<String> downloadSources(UpdateInfo info) {
+        List<String> sources = new ArrayList<>();
+        if (info.assetId() > 0) {
+            sources.add("https://api.github.com/repos/haoxingsong/day-deed/releases/assets/" + info.assetId());
+        }
+        if (info.msiUrl() != null && !info.msiUrl().isBlank() && !sources.contains(info.msiUrl())) {
+            sources.add(info.msiUrl());
+        }
+        return sources;
+    }
+
+    /** 单次下载；已有部分文件时用 Range 请求续传。 */
+    private void downloadOnce(UpdateInfo info, String source, boolean apiAsset,
+                              Path destination, DoubleConsumer progress)
+            throws IOException, InterruptedException {
+        long expected = info.msiSize();
+        long existing = Files.exists(destination) ? Files.size(destination) : 0;
+        if (expected > 0 && existing == expected) {
+            if (progress != null) {
+                progress.accept(1d);
+            }
+            return;
+        }
+        if (existing > 0 && expected > 0 && existing > expected) {
+            deleteQuietly(destination);
+            existing = 0;
+        }
+
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(source))
+                .header("User-Agent", "DangHang-Updater")
+                .timeout(Duration.ofMinutes(10))
+                .GET();
+        if (apiAsset) {
+            builder.header("Accept", "application/octet-stream");
+        }
+        if (existing > 0) {
+            builder.header("Range", "bytes=" + existing + "-");
+        }
+        HttpResponse<InputStream> response = http.send(builder.build(), HttpResponse.BodyHandlers.ofInputStream());
+        int status = response.statusCode();
+        if (status == 416 && existing > 0) {
+            deleteQuietly(destination);
+            downloadOnce(info, source, apiAsset, destination, progress);
+            return;
+        }
+        if (status != 200 && status != 206) {
+            throw new IOException("下载安装包失败，HTTP " + status);
+        }
+        boolean append = status == 206 && existing > 0;
+        if (!append) {
+            existing = 0;
+        }
+        long total = append
+                ? expected
+                : response.headers().firstValueAsLong("content-length").orElse(expected);
+
+        try (InputStream in = response.body();
+             OutputStream out = append
+                     ? Files.newOutputStream(destination, java.nio.file.StandardOpenOption.APPEND)
+                     : Files.newOutputStream(destination)) {
+            byte[] buffer = new byte[64 * 1024];
+            long read = existing;
+            int n;
+            while ((n = in.read(buffer)) != -1) {
+                out.write(buffer, 0, n);
+                read += n;
+                if (progress != null && total > 0) {
+                    progress.accept(Math.min(1d, (double) read / total));
+                }
+            }
         }
     }
 
@@ -193,6 +265,23 @@ public final class UpdateService {
             }
         }
         return parts;
+    }
+
+    private static String sha256Of(Path file) {
+        MessageDigest digest = sha256();
+        if (digest == null) {
+            return null;
+        }
+        try (InputStream in = Files.newInputStream(file)) {
+            byte[] buffer = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buffer)) != -1) {
+                digest.update(buffer, 0, n);
+            }
+            return HexFormat.of().formatHex(digest.digest());
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     private static MessageDigest sha256() {

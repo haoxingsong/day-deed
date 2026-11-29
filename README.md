@@ -46,7 +46,7 @@ copy target\lib\*.jar dist\input\
 生成便携版（自带 JRE，解压即用）：
 
 ```bat
-jpackage --type app-image --name 当行 --app-version 1.2.0 --input dist\input ^
+jpackage --type app-image --name 当行 --app-version 1.2.1 --input dist\input ^
   --main-jar danghang.jar --main-class com.danghang.Main --dest dist\app ^
   --icon src\main\resources\icons\app.ico --java-options "-Dfile.encoding=UTF-8"
 ```
@@ -54,7 +54,7 @@ jpackage --type app-image --name 当行 --app-version 1.2.0 --input dist\input ^
 生成 MSI 安装包（当前用户安装，无需管理员）：
 
 ```bat
-jpackage --type msi --name 当行 --app-version 1.2.0 --input dist\input ^
+jpackage --type msi --name 当行 --app-version 1.2.1 --input dist\input ^
   --main-jar danghang.jar --main-class com.danghang.Main --dest dist ^
   --icon src\main\resources\icons\app.ico --vendor 当行 ^
   --description "当日事，当日行" --win-per-user-install --win-shortcut ^
@@ -62,7 +62,7 @@ jpackage --type msi --name 当行 --app-version 1.2.0 --input dist\input ^
   --java-options "-Dfile.encoding=UTF-8"
 ```
 
-产物位于 `dist\当行-1.2.0.msi`，自带 JRE，目标机器无需安装 Java。
+产物位于 `dist\当行-1.2.1.msi`，自带 JRE，目标机器无需安装 Java。
 
 ## 自动更新
 
@@ -72,8 +72,9 @@ jpackage --type msi --name 当行 --app-version 1.2.0 --input dist\input ^
 
 1. tag 使用 `vX.Y.Z`，并发布为正式 Release（不要勾选 prerelease）；
 2. Release 附件包含 `DangHang-X.Y.Z.msi`（ASCII 文件名，避免中文名被截断）；
-3. 安装包下载后应用会校验文件大小、`digest`（若 GitHub 提供）与 MSI 文件头，校验失败自动取消；
-4. 更新时会等待旧进程退出，再以 `msiexec /passive` 覆盖安装并自动重启。
+3. 下载优先走 GitHub API 资产接口（`api.github.com`），失败时回退到 Release 下载地址；支持断点续传与自动重试；
+4. 安装包下载后应用会校验文件大小、`digest`（若 GitHub 提供）与 MSI 文件头，校验失败自动取消；
+5. 更新时会等待旧进程退出，再以 `msiexec /passive` 覆盖安装并自动重启。
 
 用户可在「设置 → 关于」关闭自动检查，也可随时手动「检查更新」。
 
