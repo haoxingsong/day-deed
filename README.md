@@ -1,0 +1,90 @@
+# 当行（DangHang）
+
+> 当日事，当日行。
+
+「当行」是一款完全离线、无需账号的 Windows 桌面应用：制定每日任务 → 每天打勾 → 零点自动翻篇 → 回看历史 → 按时间段统计。所有数据只保存在本机。
+
+## 技术栈
+
+| 项 | 选择 |
+| --- | --- |
+| 语言 | Java 17（`maven.compiler.release=17`） |
+| 界面 | JavaFX 17 LTS，纯 Java 构建界面 + JavaFX CSS 双主题 |
+| 构建 | Maven（`javafx-maven-plugin` 运行，`jpackage` 打包） |
+| 序列化 | Jackson（含 `JavaTimeModule`，`LocalDate`/`LocalDateTime`） |
+| 图表 | JavaFX Charts + Canvas 自绘（年度热力图） |
+| 测试 | JUnit 5 |
+
+## 开发与运行
+
+需要 JDK 17。项目使用 Maven：
+
+```bat
+mvn clean javafx:run
+```
+
+运行单元测试：
+
+```bat
+mvn test
+```
+
+## 打包（Windows）
+
+```bat
+mvn clean package
+jpackage --type app-image --name 当行 --input target\lib --main-jar danghang.jar ^
+  --main-class com.danghang.Main --dest dist --icon src\main\resources\icons\app.ico ^
+  --java-options "-Dfile.encoding=UTF-8"
+```
+
+生成 MSI 安装包（需要 WiX Toolset v3 在 PATH 中）：
+
+```bat
+jpackage --type msi --name 当行 --input target\lib --main-jar danghang.jar ^
+  --main-class com.danghang.Main --dest dist --win-per-user-install --win-dir-chooser ^
+  --java-options "-Dfile.encoding=UTF-8"
+```
+
+产物自带 JRE，目标机器无需安装 Java。
+
+## 数据位置
+
+| 内容 | 路径 |
+| --- | --- |
+| 主数据 | `%USERPROFILE%\.danghang\danghang.json` |
+| 每日备份 | `%USERPROFILE%\.danghang\backups\`（保留最近 7 份） |
+| 日志 | `%USERPROFILE%\.danghang\logs\app.log` |
+| 单实例锁 | `%USERPROFILE%\.danghang\app.lock` |
+
+写入采用「临时文件 + 原子重命名」，避免断电或崩溃造成数据损坏。
+
+## 统计口径
+
+- 某任务「应完成天数」＝所选区间内该任务已创建且未归档的日期数（创建当天计入，归档当天起不计入，未来日期不计入）。
+- 完成率＝实际完成天数 ÷ 应完成天数；应完成天数为 0 时显示「—」。
+- 连续打卡：从今天（今天已全部完成时）或昨天起向前，连续「全部应做任务均完成」的天数；今天尚未过完不算断签。
+
+## 目录结构
+
+```
+src/main/java/com/danghang/
+├── Main.java              启动入口（非 Application 子类，便于 jpackage）
+├── model/                 数据模型（不可变 record 为主）
+├── store/                 持久化、备份、单实例锁、导入校验
+├── service/               跨天结算、统计、连续打卡、时间源
+└── ui/                    应用外壳、主题、各页面与自绘组件
+src/main/resources/
+├── css/                   浅色 / 深色两套完整主题
+├── audio/                 完成音效
+└── icons/                 应用图标
+docs/acceptance.md         验收自测记录
+```
+
+## 说明
+
+历史记录不可变：编辑任务名称/颜色只影响当前与未来，已落盘的历史 `DayRecord` 保留当时的名称与颜色快照；归档只在「今日」消失，历史与统计原样保留，可随时恢复。
+
+## 许可
+
+许可证待项目所有者决定（暂未附 LICENSE）。
