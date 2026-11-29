@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 public final class BackupService {
 
     private static final Logger LOG = Logger.getLogger(BackupService.class.getName());
-    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmssSSS");
 
     private final Path backupDir;
     private final DataStore store;

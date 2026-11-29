@@ -180,6 +180,36 @@ class StatsServiceTest {
     }
 
     @Test
+    void taskStreakWithoutTodayCompletionStartsYesterday() {
+        addTask("t1", "任务一", TODAY.minusDays(4), null, 0);
+        addDay(TODAY.minusDays(2), "t1", true);
+        addDay(TODAY.minusDays(1), "t1", true);
+        assertEquals(2, stats.taskStreak(data, "t1"));
+
+        addDay(TODAY, "t1", true);
+        assertEquals(3, stats.taskStreak(data, "t1"));
+    }
+
+    @Test
+    void taskStreakStopsAtMissedDay() {
+        addTask("t1", "任务一", TODAY.minusDays(5), null, 0);
+        addDay(TODAY.minusDays(3), "t1", true);
+        addDay(TODAY.minusDays(2), "t1", false);
+        addDay(TODAY.minusDays(1), "t1", true);
+        addDay(TODAY, "t1", true);
+        assertEquals(2, stats.taskStreak(data, "t1"));
+    }
+
+    @Test
+    void archivedTaskHasZeroStreak() {
+        addTask("t1", "任务一", TODAY.minusDays(4), TODAY, 0);
+        for (int i = 4; i >= 1; i--) {
+            addDay(TODAY.minusDays(i), "t1", true);
+        }
+        assertEquals(0, stats.taskStreak(data, "t1"));
+    }
+
+    @Test
     void dailyStatsCappedAtToday() {
         addTask("t1", "任务一", TODAY.minusDays(2), null, 0);
         addDay(TODAY.minusDays(2), "t1", true);

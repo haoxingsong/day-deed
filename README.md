@@ -31,22 +31,38 @@ mvn test
 
 ## 打包（Windows）
 
+前置要求：JDK 17（含 `jpackage`）、Maven，以及用于生成 MSI 的 **WiX Toolset v3**（把 `candle.exe`、`light.exe` 所在目录加入 `PATH`）。
+
+先构建主 jar 与全部运行时依赖：
+
 ```bat
 mvn clean package
-jpackage --type app-image --name 当行 --input target\lib --main-jar danghang.jar ^
-  --main-class com.danghang.Main --dest dist --icon src\main\resources\icons\app.ico ^
-  --java-options "-Dfile.encoding=UTF-8"
+if exist dist\input rmdir /s /q dist\input
+mkdir dist\input
+copy target\danghang.jar dist\input\
+copy target\lib\*.jar dist\input\
 ```
 
-生成 MSI 安装包（需要 WiX Toolset v3 在 PATH 中）：
+生成便携版（自带 JRE，解压即用）：
 
 ```bat
-jpackage --type msi --name 当行 --input target\lib --main-jar danghang.jar ^
-  --main-class com.danghang.Main --dest dist --win-per-user-install --win-dir-chooser ^
+jpackage --type app-image --name 当行 --app-version 1.0.0 --input dist\input ^
+  --main-jar danghang.jar --main-class com.danghang.Main --dest dist\app ^
+  --icon src\main\resources\icons\app.ico --java-options "-Dfile.encoding=UTF-8"
+```
+
+生成 MSI 安装包（当前用户安装，无需管理员）：
+
+```bat
+jpackage --type msi --name 当行 --app-version 1.0.0 --input dist\input ^
+  --main-jar danghang.jar --main-class com.danghang.Main --dest dist ^
+  --icon src\main\resources\icons\app.ico --vendor 当行 ^
+  --description "当日事，当日行" --win-per-user-install --win-shortcut ^
+  --win-menu --win-menu-group 当行 --win-dir-chooser ^
   --java-options "-Dfile.encoding=UTF-8"
 ```
 
-产物自带 JRE，目标机器无需安装 Java。
+产物位于 `dist\当行-1.0.0.msi`，自带 JRE，目标机器无需安装 Java。
 
 ## 数据位置
 

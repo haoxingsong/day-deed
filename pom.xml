@@ -116,7 +116,6 @@
             <configuration>
               <outputDirectory>${project.build.directory}/lib</outputDirectory>
               <includeScope>runtime</includeScope>
-              <excludeScope>test</excludeScope>
             </configuration>
           </execution>
         </executions>
