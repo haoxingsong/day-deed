@@ -16,6 +16,7 @@ import com.danghang.ui.SoundPlayer;
 import com.danghang.ui.ThemeManager;
 import com.danghang.ui.UiUtils;
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -184,6 +185,9 @@ public final class DangHangApp extends Application {
         stage.show();
 
         startTimers();
+        PauseTransition updateDelay = new PauseTransition(Duration.seconds(3));
+        updateDelay.setOnFinished(event -> ctx.checkForUpdates(false));
+        updateDelay.play();
         if (startupNotice != null) {
             String notice = startupNotice;
             Platform.runLater(() -> UiUtils.info(stage, theme, "数据提示", notice));

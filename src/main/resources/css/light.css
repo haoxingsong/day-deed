@@ -919,6 +919,17 @@
     -fx-background-color: -dh-surface;
 }
 
+.update-link {
+    -fx-text-fill: -dh-accent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-font-size: 11.5px;
+}
+
+.update-link:hover {
+    -fx-underline: true;
+}
+
 .dh-dialog > .content {
     -fx-background-color: transparent;
 }

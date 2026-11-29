@@ -1,28 +1,36 @@
 package com.danghang.ui;
 
+import com.danghang.AppInfo;
 import com.danghang.model.AppData;
 import com.danghang.model.DayRecord;
+import com.danghang.model.Settings;
 import com.danghang.model.TaskDef;
 import com.danghang.model.TaskSnapshot;
 import com.danghang.service.DayService;
 import com.danghang.service.SampleData;
 import com.danghang.service.StatsService;
 import com.danghang.service.TimeSource;
+import com.danghang.service.UpdateService;
+import com.danghang.service.UpdateService.UpdateInfo;
 import com.danghang.store.AppPaths;
 import com.danghang.store.BackupService;
 import com.danghang.store.DataException;
 import com.danghang.store.DataStore;
 import com.danghang.ui.TaskEditorDialog.Draft;
+import javafx.application.Platform;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -44,6 +52,7 @@ public final class AppContext {
     private final SoundPlayer sound;
     private final AppPaths paths;
     private final Stage stage;
+    private final UpdateService updates = new UpdateService();
 
     private MainShell shell;
 
@@ -370,6 +379,106 @@ public final class AppContext {
             LOG.log(Level.WARNING, "恢复备份失败", e);
             showError("恢复失败", e.getMessage());
         }
+    }
+
+    // ---------------------------------------------------------------- 检查更新
+
+    /** 检查 GitHub 上的新版本；manual 为 true 时无论是否自动检查都执行并给出结果提示。 */
+    public void checkForUpdates(boolean manual) {
+        if (!manual && !data.getSettings().isUpdateCheckEnabled()) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            Optional<UpdateInfo> found = Optional.empty();
+            Exception failure = null;
+            try {
+                found = updates.checkForUpdate(AppInfo.VERSION);
+            } catch (Exception e) {
+                failure = e;
+            }
+            Optional<UpdateInfo> result = found;
+            Exception error = failure;
+            Platform.runLater(() -> handleUpdateResult(result, error, manual));
+        }, "danghang-update-check");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void handleUpdateResult(Optional<UpdateInfo> found, Exception error, boolean manual) {
+        if (error != null) {
+            LOG.log(Level.WARNING, "检查更新失败", error);
+            if (manual) {
+                showError("检查更新失败", "暂时无法连接 GitHub，请稍后再试。\n" + error.getMessage());
+            }
+            return;
+        }
+        if (found.isEmpty()) {
+            if (manual) {
+                showInfo("已是最新版本", "当前版本 v" + AppInfo.VERSION + " 已是最新。");
+            }
+            return;
+        }
+
+        UpdateInfo info = found.get();
+        Settings settings = data.getSettings();
+        if (!manual) {
+            if (info.version().equals(settings.getSkippedVersion())
+                    || info.version().equals(settings.getLastNotifiedVersion())) {
+                return;
+            }
+            settings.setLastNotifiedVersion(info.version());
+            save();
+        }
+
+        UpdateDialog.Choice choice = UpdateDialog.show(stage, theme, info, AppInfo.VERSION);
+        if (choice == UpdateDialog.Choice.UPDATE) {
+            downloadAndInstall(info);
+        } else if (choice == UpdateDialog.Choice.SKIP) {
+            settings.setSkippedVersion(info.version());
+            save();
+        }
+    }
+
+    private void downloadAndInstall(UpdateInfo info) {
+        Path dir = paths.root().resolve("updates");
+        Path target = dir.resolve(info.msiName());
+        try {
+            Files.createDirectories(dir);
+        } catch (IOException e) {
+            LOG.log(Level.SEVERE, "创建更新目录失败", e);
+            showError("无法开始更新", "无法创建更新目录：\n" + dir + "\n" + e.getMessage());
+            return;
+        }
+
+        UpdateDialog.ProgressHandle progress = UpdateDialog.openProgress(stage, theme, info.version());
+        Thread thread = new Thread(() -> {
+            try {
+                updates.download(info, target,
+                        fraction -> Platform.runLater(() -> progress.update(fraction,
+                                "已下载 " + Math.round(fraction * 100) + "%")));
+                Platform.runLater(() -> {
+                    progress.update(1, "下载完成，正在启动安装程序…");
+                    progress.close();
+                    try {
+                        UpdateInstaller.installAndExit(target);
+                        Platform.exit();
+                    } catch (IOException e) {
+                        LOG.log(Level.SEVERE, "启动安装失败", e);
+                        showError("无法启动安装", "安装包已下载到：\n" + target
+                                + "\n\n请手动双击安装。\n" + e.getMessage());
+                    }
+                });
+            } catch (Exception e) {
+                LOG.log(Level.WARNING, "下载更新失败", e);
+                Platform.runLater(() -> {
+                    progress.close();
+                    showError("更新下载失败", e.getMessage()
+                            + "\n\n也可以到发布页手动下载最新版：\n" + info.releaseUrl());
+                });
+            }
+        }, "danghang-update-download");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     public void log(String message, Throwable error) {

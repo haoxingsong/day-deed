@@ -50,6 +50,7 @@ public final class SettingsView implements AppPage {
     private final Map<ThemeManager.Mode, ToggleButton> themeButtons = new EnumMap<>(ThemeManager.Mode.class);
     private final CheckBox soundBox = new CheckBox("启用");
     private final CheckBox celebrationBox = new CheckBox("启用");
+    private final CheckBox autoUpdateBox = new CheckBox("自动检查更新");
     private final VBox archivedList = new VBox(8);
     private final VBox backupList = new VBox(8);
     private final Button sampleButton = new Button();
@@ -113,6 +114,7 @@ public final class SettingsView implements AppPage {
         Settings settings = ctx.data().getSettings();
         soundBox.setSelected(settings.isSoundEnabled());
         celebrationBox.setSelected(settings.isCelebrationEnabled());
+        autoUpdateBox.setSelected(settings.isUpdateCheckEnabled());
         syncing = false;
     }
 
@@ -228,7 +230,28 @@ public final class SettingsView implements AppPage {
         Label tech = UiUtils.label("Java 17 · JavaFX 17 · Jackson · Maven", "card-subtitle");
         Label tagline = UiUtils.label("「" + AppInfo.TAGLINE + "」——完全离线，无需账号，数据只在本机。", "card-subtitle");
         tagline.setWrapText(true);
-        return card("关于", null, name, tech, tagline);
+
+        autoUpdateBox.getStyleClass().add("dh-check");
+        autoUpdateBox.setSelected(ctx.data().getSettings().isUpdateCheckEnabled());
+        autoUpdateBox.selectedProperty().addListener((obs, old, value) -> {
+            if (syncing) {
+                return;
+            }
+            ctx.data().getSettings().setUpdateCheckEnabled(value);
+            ctx.save();
+        });
+
+        Button checkUpdate = new Button("检查更新");
+        checkUpdate.getStyleClass().add("ghost-button");
+        checkUpdate.setOnAction(event -> ctx.checkForUpdates(true));
+
+        HBox updateRow = new HBox(14, autoUpdateBox, checkUpdate);
+        updateRow.setAlignment(Pos.CENTER_LEFT);
+
+        Label updateHint = UiUtils.label("启动时会自动检查 GitHub 上的新版本；发现更新后可一键下载并安装。",
+                "card-subtitle");
+        updateHint.setWrapText(true);
+        return card("关于", null, name, tech, tagline, updateRow, updateHint);
     }
 
     private VBox card(String title, String subtitle, Node... body) {
