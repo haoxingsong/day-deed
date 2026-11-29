@@ -6,7 +6,7 @@
 
   <groupId>com.danghang</groupId>
   <artifactId>danghang</artifactId>
-  <version>1.0.0</version>
+  <version>1.1.0</version>
   <packaging>jar</packaging>
   <name>DangHang</name>
   <description>当行 —— 当日事，当日行的本地离线每日计划桌面应用</description>

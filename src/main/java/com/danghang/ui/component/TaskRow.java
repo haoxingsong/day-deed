@@ -14,10 +14,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -45,7 +47,7 @@ public final class TaskRow extends HBox {
     private boolean completed;
 
     public TaskRow(AppContext ctx, TaskDef task, TaskSnapshot snapshot, int streakDays,
-                   Runnable onToggle, Runnable onEdit, Runnable onArchive) {
+                   Runnable onToggle, Runnable onEdit, Runnable onArchive, Runnable onDelete) {
         this.ctx = ctx;
         this.task = task;
         this.onToggle = onToggle;
@@ -56,6 +58,14 @@ public final class TaskRow extends HBox {
         setSpacing(12);
         setPadding(new Insets(11, 14, 11, 10));
         setMaxWidth(Double.MAX_VALUE);
+
+        String taskHex = UiUtils.hex(accentColor());
+        Region colorBar = new Region();
+        colorBar.getStyleClass().add("task-color-bar");
+        colorBar.setMinSize(4, 28);
+        colorBar.setPrefSize(4, 28);
+        colorBar.setMaxSize(4, 28);
+        colorBar.setStyle("-fx-background-color: " + taskHex + "; -fx-background-radius: 999;");
 
         dragHandle = new Label("⋮⋮");
         dragHandle.getStyleClass().add("drag-handle");
@@ -84,6 +94,8 @@ public final class TaskRow extends HBox {
         iconBox.setMinSize(34, 34);
         iconBox.setPrefSize(34, 34);
         iconBox.setMaxSize(34, 34);
+        // 用任务主色的浅色底衬托图标，让颜色在列表中一眼可辨
+        iconBox.setStyle("-fx-background-color: " + taskHex + "22; -fx-background-radius: 11;");
         if (task.icon() != null && !task.icon().isBlank()) {
             Label glyph = new Label(task.icon());
             glyph.getStyleClass().add("task-icon-glyph");
@@ -117,7 +129,10 @@ public final class TaskRow extends HBox {
         edit.setOnAction(event -> onEdit.run());
         MenuItem archive = new MenuItem("归档任务…");
         archive.setOnAction(event -> onArchive.run());
-        menu.getItems().addAll(edit, archive);
+        MenuItem delete = new MenuItem("永久删除…");
+        delete.getStyleClass().add("danger-menu-item");
+        delete.setOnAction(event -> onDelete.run());
+        menu.getItems().addAll(edit, archive, new SeparatorMenuItem(), delete);
 
         more = new Button("⋯");
         more.getStyleClass().add("row-more");
@@ -127,7 +142,7 @@ public final class TaskRow extends HBox {
 
         setOnContextMenuRequested(event -> menu.show(this, event.getScreenX(), event.getScreenY()));
 
-        getChildren().addAll(dragHandle, check, iconBox, textBox, streakBadge, more);
+        getChildren().addAll(colorBar, dragHandle, check, iconBox, textBox, streakBadge, more);
 
         setOnMouseClicked(event -> {
             if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() != 1) {
@@ -197,6 +212,13 @@ public final class TaskRow extends HBox {
         toggleClass(this, "done", completed);
         toggleClass(check, "done", completed);
         toggleClass(nameLabel, "done", completed);
+        if (completed) {
+            // 完成态沿用任务主色，让选择颜色在完成后依然清晰可见
+            String hex = UiUtils.hex(accentColor());
+            check.setStyle("-fx-background-color: " + hex + "; -fx-border-color: " + hex + ";");
+        } else {
+            check.setStyle("");
+        }
     }
 
     private void updateStreak(int streakDays) {

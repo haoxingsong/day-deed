@@ -79,6 +79,7 @@ public final class SettingsView implements AppPage {
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.getStyleClass().add("dh-scroll");
+        UiUtils.installFasterScrolling(scroll, 2.8);
         root.setCenter(scroll);
 
         ctx.theme().addThemeListener(this::syncControls);

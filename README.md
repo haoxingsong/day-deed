@@ -46,7 +46,7 @@ copy target\lib\*.jar dist\input\
 生成便携版（自带 JRE，解压即用）：
 
 ```bat
-jpackage --type app-image --name 当行 --app-version 1.0.0 --input dist\input ^
+jpackage --type app-image --name 当行 --app-version 1.1.0 --input dist\input ^
   --main-jar danghang.jar --main-class com.danghang.Main --dest dist\app ^
   --icon src\main\resources\icons\app.ico --java-options "-Dfile.encoding=UTF-8"
 ```
@@ -54,7 +54,7 @@ jpackage --type app-image --name 当行 --app-version 1.0.0 --input dist\input ^
 生成 MSI 安装包（当前用户安装，无需管理员）：
 
 ```bat
-jpackage --type msi --name 当行 --app-version 1.0.0 --input dist\input ^
+jpackage --type msi --name 当行 --app-version 1.1.0 --input dist\input ^
   --main-jar danghang.jar --main-class com.danghang.Main --dest dist ^
   --icon src\main\resources\icons\app.ico --vendor 当行 ^
   --description "当日事，当日行" --win-per-user-install --win-shortcut ^
@@ -62,7 +62,7 @@ jpackage --type msi --name 当行 --app-version 1.0.0 --input dist\input ^
   --java-options "-Dfile.encoding=UTF-8"
 ```
 
-产物位于 `dist\当行-1.0.0.msi`，自带 JRE，目标机器无需安装 Java。
+产物位于 `dist\当行-1.1.0.msi`，自带 JRE，目标机器无需安装 Java。
 
 ## 数据位置
 

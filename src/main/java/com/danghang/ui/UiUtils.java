@@ -125,6 +125,47 @@ public final class UiUtils {
         return result.isPresent() && result.get() == ok;
     }
 
+    /**
+     * 加快滚轮滚动：把滚轮增量按内容可滚动高度换算成更大的步长，减少反复滚动。
+     * 若鼠标位于内部另一个可滚动区域上，则交给内部区域处理。
+     */
+    public static void installFasterScrolling(javafx.scene.control.ScrollPane pane, double factor) {
+        pane.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, event -> {
+            if (event.getDeltaY() == 0 || pane.getContent() == null
+                    || isInNestedScrollPane(event.getTarget(), pane)) {
+                return;
+            }
+            double scrollable = pane.getContent().getBoundsInLocal().getHeight()
+                    - pane.getViewportBounds().getHeight();
+            if (scrollable <= 0) {
+                return;
+            }
+            double fraction = -event.getDeltaY() / scrollable * factor;
+            fraction = Math.max(-0.5, Math.min(0.5, fraction));
+            double next = pane.getVvalue() + fraction;
+            pane.setVvalue(Math.max(pane.getVmin(), Math.min(pane.getVmax(), next)));
+            event.consume();
+        });
+    }
+
+    private static boolean isInNestedScrollPane(Object target, javafx.scene.control.ScrollPane self) {
+        if (!(target instanceof javafx.scene.Node node)) {
+            return false;
+        }
+        javafx.scene.Node cursor = node;
+        while (cursor != null) {
+            if (cursor instanceof javafx.scene.control.ScrollPane nested && nested != self) {
+                javafx.scene.Node nestedContent = nested.getContent();
+                if (nestedContent != null && nestedContent.getBoundsInLocal().getHeight()
+                        > nested.getViewportBounds().getHeight()) {
+                    return true;
+                }
+            }
+            cursor = cursor.getParent();
+        }
+        return false;
+    }
+
     /** 将场景根节点包一层，便于统一设置字体等。 */
     public static void applyCommon(Scene scene) {
         scene.getRoot().getStyleClass().add("dh-root");

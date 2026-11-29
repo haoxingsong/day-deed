@@ -345,6 +345,10 @@
     -fx-font-weight: bold;
 }
 
+.task-color-bar {
+    -fx-background-radius: 999;
+}
+
 .task-icon {
     -fx-background-color: -dh-surface-alt;
     -fx-background-radius: 11;
@@ -1060,6 +1064,18 @@
 
 .menu-item:focused .label {
     -fx-text-fill: -dh-accent;
+}
+
+.danger-menu-item .label {
+    -fx-text-fill: -dh-danger;
+}
+
+.danger-menu-item:focused {
+    -fx-background-color: derive(-dh-danger, 90%);
+}
+
+.danger-menu-item:focused .label {
+    -fx-text-fill: -dh-danger;
 }
 
 .tooltip {

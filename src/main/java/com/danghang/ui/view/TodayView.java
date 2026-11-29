@@ -46,13 +46,29 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * 今日视图：日期、进度环、任务打勾、彩带庆祝、拖拽排序与空状态引导。
  */
 public final class TodayView implements AppPage {
 
+    private static final String[] CELEBRATION_PHRASES = {
+            "了不起，把今天过成了想要的样子。",
+            "今天的所有约定，你都一一兑现了。",
+            "清单清零，心里也跟着轻了。",
+            "认真过完的一天，就是对自己的交代。",
+            "你守住了对自己的承诺，漂亮。",
+            "每一步都算数，今天一步没落。",
+            "忙碌里也没丢掉自己，辛苦了。",
+            "今天的你，比昨天更靠近想去的地方。",
+            "全部划掉，今晚可以安心睡了。",
+            "把该做的做完，是一种了不起的自由。"
+    };
+
     private final AppContext ctx;
+    private final Random random = new Random();
+    private String lastPhrase;
     private final BorderPane root = new BorderPane();
     private final ScrollPane scroll = new ScrollPane();
     private final VBox list = new VBox(10);
@@ -145,6 +161,7 @@ public final class TodayView implements AppPage {
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scroll.getStyleClass().add("dh-scroll");
         scroll.setPadding(new Insets(0));
+        UiUtils.installFasterScrolling(scroll, 2.8);
 
         overlay.getChildren().addAll(scroll, confetti);
         StackPane.setAlignment(scroll, Pos.TOP_LEFT);
@@ -190,7 +207,8 @@ public final class TodayView implements AppPage {
             TaskRow row = new TaskRow(ctx, task, snapshot, streak,
                     () -> toggle(task),
                     () -> ctx.editTask(task),
-                    () -> ctx.archiveTask(task));
+                    () -> ctx.archiveTask(task),
+                    () -> ctx.deleteTask(task));
             attachDragAndDrop(row);
             rowsById.put(task.id(), row);
             list.getChildren().add(row);
@@ -216,14 +234,18 @@ public final class TodayView implements AppPage {
             row.playToggleAnimation(nowDone);
         }
         updateHeader(record);
+        boolean allDone = record.allDone();
         if (nowDone) {
-            ctx.sound().playCompletion();
+            // 若这是最后一项，改由 celebration 播放更完整的庆祝音效，避免两段声音重叠
+            if (!allDone) {
+                ctx.sound().playCompletion();
+            }
             if (ctx.data().getSettings().isCelebrationEnabled() && row != null) {
                 javafx.geometry.Point2D point = row.checkCenterIn(confetti);
                 confetti.burst(point.getX(), point.getY(), 24);
             }
         }
-        updateCelebration(record.allDone(), nowDone);
+        updateCelebration(allDone, nowDone);
     }
 
     private void updateHeader(DayRecord record) {
@@ -246,16 +268,20 @@ public final class TodayView implements AppPage {
             celebrationBanner.setManaged(true);
             if (!lastAllDone) {
                 lastAllDone = true;
-                if (initialized && ctx.data().getSettings().isCelebrationEnabled()) {
-                    ScaleTransition scale = new ScaleTransition(Duration.millis(420), celebrationBanner);
-                    scale.setFromX(0.94);
-                    scale.setFromY(0.94);
-                    scale.setToX(1);
-                    scale.setToY(1);
-                    scale.play();
-                    PauseTransition delay = new PauseTransition(Duration.millis(justCompleted ? 240 : 0));
-                    delay.setOnFinished(event -> confetti.celebrate());
-                    delay.play();
+                celebrationSub.setText(nextPhrase());
+                if (initialized) {
+                    ctx.sound().playCelebration();
+                    if (ctx.data().getSettings().isCelebrationEnabled()) {
+                        ScaleTransition scale = new ScaleTransition(Duration.millis(420), celebrationBanner);
+                        scale.setFromX(0.94);
+                        scale.setFromY(0.94);
+                        scale.setToX(1);
+                        scale.setToY(1);
+                        scale.play();
+                        PauseTransition delay = new PauseTransition(Duration.millis(justCompleted ? 240 : 0));
+                        delay.setOnFinished(event -> confetti.celebrate());
+                        delay.play();
+                    }
                 }
             }
         } else {
@@ -263,6 +289,19 @@ public final class TodayView implements AppPage {
             celebrationBanner.setManaged(false);
             lastAllDone = false;
         }
+    }
+
+    /** 随机挑一句鼓励语，避免与上一句重复。 */
+    private String nextPhrase() {
+        if (CELEBRATION_PHRASES.length == 1) {
+            return CELEBRATION_PHRASES[0];
+        }
+        String phrase;
+        do {
+            phrase = CELEBRATION_PHRASES[random.nextInt(CELEBRATION_PHRASES.length)];
+        } while (phrase.equals(lastPhrase));
+        lastPhrase = phrase;
+        return phrase;
     }
 
     private VBox buildEmptyState() {

@@ -16,6 +16,7 @@ public final class SoundPlayer {
 
     private final Settings settings;
     private AudioClip clip;
+    private AudioClip celebrationClip;
 
     public SoundPlayer(Settings settings) {
         this.settings = settings;
@@ -28,10 +29,35 @@ public final class SoundPlayer {
         } catch (RuntimeException e) {
             LOG.log(Level.WARNING, "音效加载失败，已静音", e);
         }
+        try {
+            URL url = SoundPlayer.class.getResource("/audio/celebration.wav");
+            if (url != null) {
+                celebrationClip = new AudioClip(url.toExternalForm());
+                celebrationClip.setVolume(0.7);
+            }
+        } catch (RuntimeException e) {
+            LOG.log(Level.WARNING, "庆祝音效加载失败，将回退到完成音效", e);
+        }
     }
 
     public void playCompletion() {
         play(true);
+    }
+
+    /** 今日全部完成时的庆祝音效；资源缺失时回退到普通完成音效。 */
+    public void playCelebration() {
+        if (!settings.isSoundEnabled()) {
+            return;
+        }
+        AudioClip target = celebrationClip != null ? celebrationClip : clip;
+        if (target == null) {
+            return;
+        }
+        try {
+            target.play();
+        } catch (RuntimeException e) {
+            LOG.log(Level.FINE, "播放庆祝音效失败", e);
+        }
     }
 
     public void preview() {

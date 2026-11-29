@@ -1,7 +1,9 @@
 package com.danghang.ui;
 
 import com.danghang.model.AppData;
+import com.danghang.model.DayRecord;
 import com.danghang.model.TaskDef;
+import com.danghang.model.TaskSnapshot;
 import com.danghang.service.DayService;
 import com.danghang.service.SampleData;
 import com.danghang.service.StatsService;
@@ -17,6 +19,10 @@ import javafx.stage.Window;
 import java.io.File;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -199,6 +205,44 @@ public final class AppContext {
             return;
         }
         data.replaceTask(task.withArchivedAt(time.today()));
+        dayService.syncToday(data);
+        if (save()) {
+            refreshAll();
+        }
+    }
+
+    /** 永久删除任务：连同全部历史记录一并移除，不可撤销。 */
+    public void deleteTask(TaskDef task) {
+        boolean ok = UiUtils.confirm(stage, theme,
+                "永久删除「" + task.name() + "」？",
+                "这是不可撤销的操作：任务本身以及它在全部历史记录里的打卡情况都会被清除，统计也会随之变化。\n\n"
+                        + "如果只是不想再看到它，建议改用「归档」——今日列表隐藏，但历史与统计都会保留。\n\n"
+                        + "确认这是一次误创建，仍要永久删除吗？",
+                "永久删除");
+        if (!ok) {
+            return;
+        }
+        List<TaskDef> tasks = new ArrayList<>(data.getTasks());
+        tasks.removeIf(t -> t.id().equals(task.id()));
+        data.setTasks(tasks);
+
+        Iterator<Map.Entry<String, DayRecord>> it = data.getDays().entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, DayRecord> entry = it.next();
+            DayRecord record = entry.getValue();
+            List<TaskSnapshot> kept = record.items().stream()
+                    .filter(s -> !s.taskId().equals(task.id()))
+                    .toList();
+            if (kept.size() == record.items().size()) {
+                continue;
+            }
+            if (kept.isEmpty()) {
+                it.remove();
+            } else {
+                entry.setValue(record.withItems(kept));
+            }
+        }
+
         dayService.syncToday(data);
         if (save()) {
             refreshAll();

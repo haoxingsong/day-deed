@@ -95,6 +95,8 @@ public final class HistoryView implements AppPage {
         bodyScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         bodyScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         bodyScroll.getStyleClass().add("dh-scroll");
+        UiUtils.installFasterScrolling(bodyScroll, 2.8);
+        UiUtils.installFasterScrolling(detailScroll, 2.8);
         var viewportHeight = javafx.beans.binding.Bindings.createDoubleBinding(
                 () -> Math.max(0, bodyScroll.getViewportBounds().getHeight()),
                 bodyScroll.viewportBoundsProperty());

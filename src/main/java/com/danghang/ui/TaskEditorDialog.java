@@ -69,21 +69,32 @@ public final class TaskEditorDialog {
             colorPane.getChildren().add(swatch);
         }
         colorGroup.selectedToggleProperty().addListener((obs, old, selected) -> {
-            if (selected != null) {
-                selectedColor[0] = (String) selected.getUserData();
+            if (selected == null) {
+                // 再次点击已选颜色时不允许取消选择，始终保留一个颜色
+                if (old != null) {
+                    old.setSelected(true);
+                }
+                return;
             }
+            selectedColor[0] = (String) selected.getUserData();
         });
 
         String[] selectedIcon = {currentIcon == null ? "" : currentIcon};
+        TextField customIcon = new TextField();
+        customIcon.getStyleClass().add("dh-text-field");
+        customIcon.setPromptText("自拟图标，如：练");
+        customIcon.setPrefColumnCount(6);
+        customIcon.setTextFormatter(new javafx.scene.control.TextFormatter<String>(change -> {
+            String text = change.getControlNewText();
+            return text.codePointCount(0, text.length()) <= 2 ? change : null;
+        }));
+
         ToggleGroup iconGroup = new ToggleGroup();
         FlowPane iconPane = new FlowPane(8, 8);
         ToggleButton none = new ToggleButton("无");
         none.setToggleGroup(iconGroup);
         none.getStyleClass().add("icon-swatch");
         none.setUserData("");
-        if (selectedIcon[0].isEmpty()) {
-            none.setSelected(true);
-        }
         iconPane.getChildren().add(none);
         for (String icon : ICONS) {
             ToggleButton button = new ToggleButton(icon);
@@ -95,10 +106,37 @@ public final class TaskEditorDialog {
             }
             iconPane.getChildren().add(button);
         }
+        boolean customInitial = !selectedIcon[0].isEmpty() && !java.util.Arrays.asList(ICONS).contains(selectedIcon[0]);
+        if (selectedIcon[0].isEmpty()) {
+            none.setSelected(true);
+        } else if (customInitial) {
+            customIcon.setText(selectedIcon[0]);
+        }
+
+        boolean[] syncing = {false};
         iconGroup.selectedToggleProperty().addListener((obs, old, selected) -> {
-            if (selected != null) {
-                selectedIcon[0] = (String) selected.getUserData();
+            if (syncing[0] || selected == null) {
+                return;
             }
+            selectedIcon[0] = (String) selected.getUserData();
+            syncing[0] = true;
+            customIcon.clear();
+            syncing[0] = false;
+        });
+        customIcon.textProperty().addListener((obs, old, text) -> {
+            if (syncing[0]) {
+                return;
+            }
+            String value = text == null ? "" : text.trim();
+            syncing[0] = true;
+            if (value.isEmpty()) {
+                selectedIcon[0] = "";
+                none.setSelected(true);
+            } else {
+                selectedIcon[0] = value;
+                iconGroup.selectToggle(null);
+            }
+            syncing[0] = false;
         });
 
         GridPane grid = new GridPane();
@@ -112,10 +150,12 @@ public final class TaskEditorDialog {
         grid.add(colorPane, 1, 2);
         grid.add(UiUtils.label("图标", "field-label"), 0, 3);
         grid.add(iconPane, 1, 3);
+        grid.add(UiUtils.label("自拟", "field-label"), 0, 4);
+        grid.add(customIcon, 1, 4);
         GridPane.setHgrow(nameField, javafx.scene.layout.Priority.ALWAYS);
         GridPane.setHgrow(noteField, javafx.scene.layout.Priority.ALWAYS);
 
-        Label hint = UiUtils.label("历史记录会保留当时的名称与颜色，编辑只影响今天及以后。", "hint-text");
+        Label hint = UiUtils.label("颜色与图标会显示在今日列表中。自拟图标可填 1–2 个字符（如「练」），会覆盖上方预设。历史记录保留当时的名称与颜色，编辑只影响今天及以后。", "hint-text");
         hint.setWrapText(true);
 
         VBox content = new VBox(16, grid, hint);
