@@ -1,0 +1,334 @@
+package com.danghang.ui;
+
+import com.danghang.model.AppData;
+import com.danghang.model.TaskDef;
+import com.danghang.service.DayService;
+import com.danghang.service.SampleData;
+import com.danghang.service.StatsService;
+import com.danghang.service.TimeSource;
+import com.danghang.store.AppPaths;
+import com.danghang.store.BackupService;
+import com.danghang.store.DataException;
+import com.danghang.store.DataStore;
+import com.danghang.ui.TaskEditorDialog.Draft;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+import java.io.File;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * 应用上下文：持有服务与数据，集中处理任务编辑、数据导入导出等跨页面动作。
+ */
+public final class AppContext {
+
+    private static final Logger LOG = Logger.getLogger(AppContext.class.getName());
+
+    private final AppData data;
+    private final DataStore store;
+    private final BackupService backups;
+    private final DayService dayService;
+    private final StatsService stats;
+    private final TimeSource time;
+    private final ThemeManager theme;
+    private final SoundPlayer sound;
+    private final AppPaths paths;
+    private final Stage stage;
+
+    private MainShell shell;
+
+    public AppContext(AppData data, DataStore store, BackupService backups, DayService dayService,
+                      StatsService stats, TimeSource time, ThemeManager theme, SoundPlayer sound,
+                      AppPaths paths, Stage stage) {
+        this.data = data;
+        this.store = store;
+        this.backups = backups;
+        this.dayService = dayService;
+        this.stats = stats;
+        this.time = time;
+        this.theme = theme;
+        this.sound = sound;
+        this.paths = paths;
+        this.stage = stage;
+    }
+
+    public void setShell(MainShell shell) {
+        this.shell = shell;
+    }
+
+    public AppData data() {
+        return data;
+    }
+
+    public DataStore store() {
+        return store;
+    }
+
+    public BackupService backups() {
+        return backups;
+    }
+
+    public DayService dayService() {
+        return dayService;
+    }
+
+    public StatsService stats() {
+        return stats;
+    }
+
+    public TimeSource time() {
+        return time;
+    }
+
+    public ThemeManager theme() {
+        return theme;
+    }
+
+    public SoundPlayer sound() {
+        return sound;
+    }
+
+    public AppPaths paths() {
+        return paths;
+    }
+
+    public Stage stage() {
+        return stage;
+    }
+
+    public Window window() {
+        return stage;
+    }
+
+    public boolean save() {
+        try {
+            store.save(data);
+            return true;
+        } catch (DataException e) {
+            LOG.log(Level.SEVERE, "保存失败", e);
+            UiUtils.error(stage, theme, "保存失败", e.getMessage());
+            return false;
+        }
+    }
+
+    public void saveOnExit() {
+        try {
+            store.save(data);
+        } catch (DataException e) {
+            LOG.log(Level.SEVERE, "退出前保存失败", e);
+        }
+    }
+
+    public void refreshAll() {
+        if (shell != null) {
+            shell.refreshCurrent();
+        }
+    }
+
+    /** 跨天刷新：通知所有页面更新，保留当前页签。 */
+    public void onDayChanged() {
+        if (shell != null) {
+            shell.onDayChanged();
+        }
+    }
+
+    public void navigate(Page page) {
+        if (shell != null) {
+            shell.navigate(page);
+        }
+    }
+
+    public void openHistory(LocalDate date) {
+        if (shell != null) {
+            shell.openHistory(date);
+        }
+    }
+
+    public void showError(String header, String content) {
+        UiUtils.error(stage, theme, header, content);
+    }
+
+    public void showInfo(String header, String content) {
+        UiUtils.info(stage, theme, header, content);
+    }
+
+    // ---------------------------------------------------------------- 任务管理
+
+    public void createTask() {
+        TaskEditorDialog.show(stage, theme, null, null, null, null).ifPresent(this::applyNewTask);
+    }
+
+    private void applyNewTask(Draft draft) {
+        int order = data.getTasks().stream().mapToInt(TaskDef::sortOrder).max().orElse(-1) + 1;
+        TaskDef task = new TaskDef(UUID.randomUUID().toString(), draft.name(), draft.note(),
+                draft.color(), draft.icon(), time.today(), null, order);
+        data.addTask(task);
+        dayService.syncToday(data);
+        if (save()) {
+            refreshAll();
+        }
+    }
+
+    public void editTask(TaskDef task) {
+        TaskEditorDialog.show(stage, theme, task.name(), task.note(), task.color(), task.icon())
+                .ifPresent(draft -> {
+                    TaskDef updated = task
+                            .withName(draft.name())
+                            .withNote(draft.note())
+                            .withColor(draft.color())
+                            .withIcon(draft.icon());
+                    data.replaceTask(updated);
+                    // 仅同步今天：历史记录保留旧名称与颜色
+                    dayService.syncToday(data);
+                    if (save()) {
+                        refreshAll();
+                    }
+                });
+    }
+
+    public void archiveTask(TaskDef task) {
+        boolean ok = UiUtils.confirm(stage, theme,
+                "归档「" + task.name() + "」？",
+                "归档后它不再出现在今日列表，也不会再计入应完成天数；历史记录与统计仍会保留，之后可以在设置页恢复。",
+                "归档");
+        if (!ok) {
+            return;
+        }
+        data.replaceTask(task.withArchivedAt(time.today()));
+        dayService.syncToday(data);
+        if (save()) {
+            refreshAll();
+        }
+    }
+
+    public void restoreTask(TaskDef task) {
+        data.replaceTask(task.withArchivedAt(null));
+        dayService.syncToday(data);
+        if (save()) {
+            refreshAll();
+        }
+    }
+
+    public void setTaskOrder(java.util.List<TaskDef> orderedActiveTasks) {
+        for (int i = 0; i < orderedActiveTasks.size(); i++) {
+            TaskDef task = orderedActiveTasks.get(i);
+            if (task.sortOrder() != i) {
+                data.replaceTask(task.withSortOrder(i));
+            }
+        }
+        dayService.syncToday(data);
+        if (save()) {
+            refreshAll();
+        }
+    }
+
+    // ---------------------------------------------------------------- 示例数据
+
+    public void loadSampleData() {
+        boolean ok = UiUtils.confirm(stage, theme,
+                "载入示例数据？",
+                "会先清空当前全部任务与记录，再写入一组虚构的示例任务与最近 24 天的打卡记录，方便快速体验。",
+                "载入示例");
+        if (!ok) {
+            return;
+        }
+        SampleData.install(data, dayService);
+        if (save()) {
+            navigate(Page.TODAY);
+        }
+    }
+
+    public void clearSampleData() {
+        boolean ok = UiUtils.confirm(stage, theme,
+                "清空示例数据？",
+                "将移除全部示例任务及其记录，你自己后来创建的任务与记录会保留。",
+                "清空示例");
+        if (!ok) {
+            return;
+        }
+        SampleData.clear(data);
+        dayService.syncToday(data);
+        if (save()) {
+            refreshAll();
+        }
+    }
+
+    // ---------------------------------------------------------------- 备份与导入导出
+
+    public void exportTo(File file) {
+        try {
+            store.exportTo(file.toPath(), data);
+            showInfo("导出完成", "数据已保存到：\n" + file.getAbsolutePath());
+        } catch (DataException e) {
+            LOG.log(Level.WARNING, "导出失败", e);
+            showError("导出失败", e.getMessage());
+        }
+    }
+
+    public void importFrom(File file) {
+        AppData imported;
+        try {
+            imported = store.readFrom(file.toPath());
+        } catch (DataException e) {
+            LOG.log(Level.WARNING, "导入校验失败", e);
+            showError("无法导入该文件", e.getMessage());
+            return;
+        }
+        boolean ok = UiUtils.confirm(stage, theme,
+                "导入会覆盖当前全部数据",
+                "文件校验通过。导入前会自动把当前数据备份到数据目录的 backups 子目录。",
+                "覆盖并导入");
+        if (!ok) {
+            return;
+        }
+        try {
+            backups.backup(data, "before-import");
+            backups.prune(7);
+        } catch (DataException e) {
+            LOG.log(Level.WARNING, "导入前备份失败", e);
+            showError("导入已取消", "导入前的自动备份失败，为安全起见未覆盖现有数据：\n" + e.getMessage());
+            return;
+        }
+        data.copyFrom(imported);
+        dayService.settle(data);
+        dayService.syncToday(data);
+        if (save()) {
+            navigate(Page.TODAY);
+            showInfo("导入完成", "已还原 " + data.getTasks().size() + " 个任务、"
+                    + data.getDays().size() + " 天记录。");
+        }
+    }
+
+    public void restoreBackup(Path backupFile) {
+        boolean ok = UiUtils.confirm(stage, theme,
+                "用该备份覆盖当前数据？",
+                backupFile.getFileName() + "\n当前数据会先自动备份一份，再恢复为所选备份。",
+                "恢复备份");
+        if (!ok) {
+            return;
+        }
+        try {
+            AppData restored = backups.restore(backupFile);
+            backups.backup(data, "before-restore");
+            backups.prune(7);
+            data.copyFrom(restored);
+            dayService.settle(data);
+            dayService.syncToday(data);
+            if (save()) {
+                navigate(Page.TODAY);
+                showInfo("恢复完成", "已从备份恢复。");
+            }
+        } catch (DataException e) {
+            LOG.log(Level.WARNING, "恢复备份失败", e);
+            showError("恢复失败", e.getMessage());
+        }
+    }
+
+    public void log(String message, Throwable error) {
+        LOG.log(Level.INFO, message, error);
+    }
+}

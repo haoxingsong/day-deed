@@ -162,6 +162,37 @@ public final class StatsService {
         return best;
     }
 
+    /**
+     * 单个任务当前连续完成天数，用于今日列表徽标。
+     * 今天已完成则从今天起数，否则从昨天起数（今天未过完不算断签）。
+     */
+    public int taskStreak(AppData data, String taskId) {
+        TaskDef task = data.findTask(taskId).orElse(null);
+        LocalDate today = time.today();
+        if (task == null || task.isArchived() || !task.isActiveOn(today)) {
+            return 0;
+        }
+        int streak = 0;
+        boolean doneToday = data.day(today).map(r -> r.isCompleted(taskId)).orElse(false);
+        if (doneToday) {
+            streak = 1;
+        }
+        LocalDate cursor = today.minusDays(1);
+        while (!cursor.isBefore(task.createdAt())) {
+            if (!task.isActiveOn(cursor)) {
+                cursor = cursor.minusDays(1);
+                continue;
+            }
+            boolean done = data.day(cursor).map(r -> r.isCompleted(taskId)).orElse(false);
+            if (!done) {
+                break;
+            }
+            streak++;
+            cursor = cursor.minusDays(1);
+        }
+        return streak;
+    }
+
     public TimeSource timeSource() {
         return time;
     }

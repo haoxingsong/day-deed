@@ -1,0 +1,1072 @@
+/* ============================================================
+   当行 · 深色主题「夜航」
+   墨蓝夜色 + 青绿主色 + 暖琥珀点缀
+   ============================================================ */
+
+.root {
+    -dh-bg: #0F191C;
+    -dh-surface: #162427;
+    -dh-surface-alt: #1D2F32;
+    -dh-text: #E9E4D8;
+    -dh-sub: #93A29B;
+    -dh-border: #2A3B3E;
+    -dh-accent: #5AA88F;
+    -dh-accent-hover: #6EBCA2;
+    -dh-accent-soft: #213B35;
+    -dh-amber: #E0B15F;
+    -dh-amber-soft: #3A2F1C;
+    -dh-success: #63B394;
+    -dh-danger: #D07A66;
+    -dh-on-accent: #0D1A16;
+
+    -fx-font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: -dh-bg;
+    -fx-accent: -dh-accent;
+    -fx-focus-color: -dh-accent;
+    -fx-faint-focus-color: transparent;
+    -fx-text-background-color: -dh-text;
+    -fx-control-inner-background: -dh-surface-alt;
+    -fx-selection-bar: -dh-accent-soft;
+    -fx-selection-bar-non-focused: -dh-surface-alt;
+}
+
+.label {
+    -fx-text-fill: -dh-text;
+}
+
+.app-shell {
+    -fx-background-color: -dh-bg;
+}
+
+.content-area {
+    -fx-background-color: -dh-bg;
+}
+
+.page {
+    -fx-background-color: transparent;
+}
+
+.button,
+.toggle-button,
+.check-box,
+.date-picker {
+    -fx-cursor: hand;
+}
+
+/* ------------------------------------------------ 侧边导航 */
+
+.sidebar {
+    -fx-background-color: -dh-surface;
+    -fx-border-color: transparent -dh-border transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.brand-mark {
+    -fx-background-color: -dh-accent;
+    -fx-background-radius: 999;
+}
+
+.brand-mark > .label {
+    -fx-text-fill: -dh-on-accent;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.brand-name {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-text;
+}
+
+.brand-tagline {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-text-fill: -dh-sub;
+    -fx-font-size: 13.5px;
+    -fx-padding: 10 14 10 14;
+    -fx-graphic-text-gap: 0;
+}
+
+.nav-button:hover {
+    -fx-background-color: -dh-surface-alt;
+    -fx-text-fill: -dh-text;
+}
+
+.nav-button.active {
+    -fx-background-color: -dh-accent-soft;
+    -fx-text-fill: -dh-accent;
+    -fx-font-weight: bold;
+}
+
+.sidebar-note {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -dh-sub;
+    -fx-padding: 0 0 2 2;
+}
+
+.sidebar-version {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -dh-sub;
+    -fx-padding: 0 0 0 2;
+    -fx-opacity: 0.8;
+}
+
+/* ------------------------------------------------ 排版 */
+
+.page-overline {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-amber;
+}
+
+.page-title {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-text;
+}
+
+.page-subtitle {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+.section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-text;
+}
+
+.section-count {
+    -fx-font-size: 11px;
+    -fx-text-fill: -dh-sub;
+}
+
+.ring-caption {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+.list-hint {
+    -fx-font-size: 11px;
+    -fx-text-fill: -dh-sub;
+    -fx-padding: 8 2 0 6;
+}
+
+.hint-text {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+/* ------------------------------------------------ 卡片与按钮 */
+
+.card {
+    -fx-background-color: -dh-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 20, 0.15, 0, 8);
+}
+
+.card-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-text;
+}
+
+.card-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: -dh-sub;
+}
+
+.card-section-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-sub;
+}
+
+.primary-button {
+    -fx-background-color: -dh-accent;
+    -fx-text-fill: -dh-on-accent;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-background-radius: 11;
+    -fx-padding: 9 18 9 18;
+    -fx-effect: dropshadow(gaussian, rgba(90, 168, 143, 0.25), 14, 0.1, 0, 4);
+}
+
+.primary-button:hover {
+    -fx-background-color: -dh-accent-hover;
+}
+
+.primary-button:pressed {
+    -fx-background-color: derive(-dh-accent, -14%);
+}
+
+.ghost-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -dh-text;
+    -fx-background-radius: 11;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 11;
+    -fx-border-width: 1;
+    -fx-padding: 8 16 8 16;
+}
+
+.ghost-button:hover {
+    -fx-background-color: -dh-accent-soft;
+    -fx-text-fill: -dh-accent;
+    -fx-border-color: -dh-accent;
+}
+
+.small-button {
+    -fx-background-color: -dh-accent-soft;
+    -fx-text-fill: -dh-accent;
+    -fx-font-size: 11.5px;
+    -fx-background-radius: 8;
+    -fx-padding: 4 13 4 13;
+}
+
+.small-button:hover {
+    -fx-background-color: -dh-accent;
+    -fx-text-fill: -dh-on-accent;
+}
+
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -dh-sub;
+    -fx-font-size: 18px;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-background-radius: 9;
+    -fx-padding: 0;
+}
+
+.icon-button:hover {
+    -fx-background-color: -dh-surface-alt;
+    -fx-text-fill: -dh-text;
+}
+
+.chip {
+    -fx-background-color: -dh-surface;
+    -fx-text-fill: -dh-sub;
+    -fx-background-radius: 999;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+    -fx-padding: 6 15 6 15;
+    -fx-font-size: 12px;
+}
+
+.chip:hover {
+    -fx-background-color: -dh-accent-soft;
+    -fx-text-fill: -dh-accent;
+}
+
+.chip:selected {
+    -fx-background-color: -dh-accent;
+    -fx-text-fill: -dh-on-accent;
+    -fx-border-color: -dh-accent;
+    -fx-font-weight: bold;
+}
+
+/* ------------------------------------------------ 今日任务 */
+
+.task-row {
+    -fx-background-color: -dh-surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+}
+
+.task-row:hover {
+    -fx-border-color: -dh-accent;
+    -fx-effect: dropshadow(gaussian, rgba(90, 168, 143, 0.18), 16, 0.12, 0, 4);
+}
+
+.task-row.done {
+    -fx-background-color: derive(-dh-surface, 2%);
+}
+
+.task-row.flash {
+    -fx-background-color: -dh-accent-soft;
+    -fx-border-color: -dh-accent;
+}
+
+.task-row.dragging {
+    -fx-opacity: 0.45;
+}
+
+.task-row.drag-over {
+    -fx-border-color: -dh-accent;
+    -fx-border-width: 2;
+    -fx-background-color: -dh-accent-soft;
+}
+
+.drag-handle {
+    -fx-text-fill: -dh-border;
+    -fx-font-size: 15px;
+    -fx-padding: 0 2 0 2;
+    -fx-cursor: open-hand;
+}
+
+.drag-handle:hover {
+    -fx-text-fill: -dh-sub;
+}
+
+.task-check {
+    -fx-background-color: transparent;
+    -fx-border-color: -dh-border;
+    -fx-border-width: 1.6;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+}
+
+.task-check:hover {
+    -fx-border-color: -dh-accent;
+    -fx-background-color: -dh-accent-soft;
+}
+
+.task-check.done {
+    -fx-background-color: -dh-accent;
+    -fx-border-color: -dh-accent;
+}
+
+.task-check-mark {
+    -fx-text-fill: -dh-on-accent;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.task-icon {
+    -fx-background-color: -dh-surface-alt;
+    -fx-background-radius: 11;
+}
+
+.task-icon-glyph {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.task-name {
+    -fx-font-size: 14px;
+    -fx-text-fill: -dh-text;
+}
+
+.task-name.done {
+    -fx-text-fill: -dh-sub;
+    -fx-strikethrough: true;
+}
+
+.task-note {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+.streak-badge {
+    -fx-background-color: -dh-amber-soft;
+    -fx-text-fill: -dh-amber;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 999;
+    -fx-padding: 3 10 3 10;
+}
+
+.row-more {
+    -fx-background-color: transparent;
+    -fx-text-fill: -dh-sub;
+    -fx-font-size: 17px;
+    -fx-padding: 0 6 3 6;
+    -fx-min-width: 28;
+    -fx-background-radius: 8;
+    -fx-opacity: 0;
+}
+
+.task-row:hover .row-more {
+    -fx-opacity: 1;
+}
+
+.row-more:hover {
+    -fx-background-color: -dh-surface-alt;
+    -fx-text-fill: -dh-text;
+}
+
+/* ------------------------------------------------ 空状态 */
+
+.empty-card {
+    -fx-background-color: -dh-surface;
+    -fx-background-radius: 20;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 20;
+    -fx-border-width: 1;
+    -fx-border-style: dashed;
+}
+
+.empty-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-text;
+}
+
+.empty-desc {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -dh-sub;
+    -fx-text-alignment: center;
+}
+
+.empty-hint {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -dh-sub;
+    -fx-padding: 4 2 4 2;
+}
+
+/* ------------------------------------------------ 庆祝 */
+
+.celebration-banner {
+    -fx-background-color: -dh-accent-soft;
+    -fx-background-radius: 14;
+    -fx-border-color: -dh-amber;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-padding: 12 18 12 16;
+}
+
+.celebration-check {
+    -fx-background-color: -dh-accent;
+    -fx-text-fill: -dh-on-accent;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 999;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-alignment: center;
+}
+
+.celebration-title {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-accent;
+}
+
+.celebration-sub {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+/* ------------------------------------------------ 历史 */
+
+.month-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-text;
+    -fx-padding: 0 4 0 4;
+}
+
+.calendar-weekday {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-sub;
+    -fx-padding: 4 0 6 0;
+}
+
+.calendar-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-padding: 7 9 7 9;
+    -fx-cursor: hand;
+}
+
+.calendar-cell.heat-low {
+    -fx-background-color: #1B2926;
+}
+
+.calendar-cell.heat-mid {
+    -fx-background-color: #22433A;
+}
+
+.calendar-cell.heat-high {
+    -fx-background-color: #2E5F4F;
+}
+
+.calendar-cell:hover {
+    -fx-background-color: -dh-surface-alt;
+}
+
+.calendar-cell.blank {
+    -fx-cursor: default;
+}
+
+.calendar-cell.future {
+    -fx-opacity: 0.32;
+    -fx-cursor: default;
+}
+
+.calendar-cell.missed {
+    -fx-border-color: -dh-border;
+    -fx-border-style: dashed;
+}
+
+.calendar-cell.today {
+    -fx-border-color: -dh-amber;
+    -fx-border-width: 1.5;
+}
+
+.calendar-cell.selected {
+    -fx-border-color: -dh-accent;
+    -fx-border-width: 2;
+}
+
+.calendar-day {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-text;
+}
+
+.calendar-cell.complete .calendar-day {
+    -fx-text-fill: -dh-accent;
+}
+
+.calendar-info {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+.calendar-info.done {
+    -fx-text-fill: -dh-accent;
+    -fx-font-weight: bold;
+}
+
+.detail-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-text;
+}
+
+.detail-summary {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+.detail-hint {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+.snapshot-row {
+    -fx-background-color: -dh-surface-alt;
+    -fx-background-radius: 10;
+}
+
+.snapshot-dot {
+    -fx-background-radius: 999;
+}
+
+.snapshot-name {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -dh-text;
+}
+
+.snapshot-status {
+    -fx-font-size: 10.5px;
+}
+
+.snapshot-status.done {
+    -fx-text-fill: -dh-success;
+    -fx-font-weight: bold;
+}
+
+.snapshot-status.missed {
+    -fx-text-fill: -dh-sub;
+}
+
+/* ------------------------------------------------ 统计 */
+
+.stat-card {
+    -fx-background-color: -dh-surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+}
+
+.stat-value {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.stat-value.tone-accent {
+    -fx-text-fill: -dh-accent;
+}
+
+.stat-value.tone-amber {
+    -fx-text-fill: -dh-amber;
+}
+
+.stat-caption {
+    -fx-font-size: 11px;
+    -fx-text-fill: -dh-sub;
+}
+
+.range-label {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+.task-bar {
+    -fx-pref-height: 9;
+    -fx-min-height: 9;
+}
+
+.task-bar > .track {
+    -fx-background-color: -dh-surface-alt;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+}
+
+.task-bar > .bar {
+    -fx-background-color: -fx-accent;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+    -fx-padding: 4.5;
+}
+
+.task-bar-name {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -dh-text;
+}
+
+.task-bar-value {
+    -fx-font-size: 11px;
+    -fx-text-fill: -dh-sub;
+}
+
+.chart-holder {
+    -fx-padding: 6 0 0 0;
+}
+
+.dh-chart {
+    -fx-background-color: transparent;
+    -fx-padding: 2 0 0 0;
+}
+
+.dh-chart .chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.dh-chart .chart-vertical-grid-lines,
+.dh-chart .chart-horizontal-grid-lines {
+    -fx-stroke: -dh-border;
+    -fx-stroke-dash-array: 3 4;
+}
+
+.dh-chart .axis {
+    -fx-tick-label-fill: -dh-sub;
+    -fx-font-size: 10px;
+}
+
+.dh-chart .axis-tick-mark,
+.dh-chart .axis-minor-tick-mark {
+    -fx-stroke: -dh-border;
+}
+
+.dh-chart .chart-legend {
+    -fx-background-color: transparent;
+}
+
+.dh-chart .chart-legend-item {
+    -fx-text-fill: -dh-sub;
+}
+
+.dh-chart .chart-line-symbol {
+    -fx-background-radius: 999;
+    -fx-padding: 2.5;
+}
+
+.dh-chart .chart-series-line {
+    -fx-stroke-width: 2;
+}
+
+.legend-label {
+    -fx-font-size: 10px;
+    -fx-text-fill: -dh-sub;
+}
+
+.legend-text {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+.legend-box {
+    -fx-min-width: 11;
+    -fx-min-height: 11;
+    -fx-max-width: 11;
+    -fx-max-height: 11;
+    -fx-background-radius: 3;
+}
+
+.heat-tooltip {
+    -fx-background-color: -dh-text;
+    -fx-text-fill: -dh-bg;
+    -fx-background-radius: 8;
+    -fx-padding: 5 9 5 9;
+    -fx-font-size: 11px;
+}
+
+/* ------------------------------------------------ 设置 */
+
+.setting-row {
+    -fx-background-color: -dh-surface-alt;
+    -fx-background-radius: 10;
+}
+
+.setting-title {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-text;
+}
+
+.setting-desc {
+    -fx-font-size: 11px;
+    -fx-text-fill: -dh-sub;
+}
+
+.dh-check {
+    -fx-text-fill: -dh-text;
+    -fx-font-size: 12px;
+}
+
+.dh-check .box {
+    -fx-background-color: -dh-surface;
+    -fx-border-color: -dh-border;
+    -fx-border-width: 1;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 3;
+}
+
+.dh-check:selected .box {
+    -fx-background-color: -dh-accent;
+    -fx-border-color: -dh-accent;
+}
+
+.dh-check:selected .mark {
+    -fx-background-color: -dh-on-accent;
+}
+
+.archive-row,
+.backup-row {
+    -fx-background-color: -dh-surface-alt;
+    -fx-background-radius: 10;
+}
+
+.archive-name {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -dh-text;
+}
+
+.archive-date,
+.backup-name {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -dh-sub;
+}
+
+.backup-name {
+    -fx-font-size: 12px;
+}
+
+.path-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: -dh-sub;
+}
+
+.about-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-text;
+}
+
+.dh-text-field {
+    -fx-background-color: -dh-surface-alt;
+    -fx-text-fill: -dh-text;
+    -fx-prompt-text-fill: -dh-sub;
+    -fx-background-radius: 9;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-padding: 8 11 8 11;
+}
+
+.dh-text-field:focused {
+    -fx-border-color: -dh-accent;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -dh-sub;
+    -fx-padding: 8 0 0 0;
+}
+
+.color-swatch {
+    -fx-min-width: 26;
+    -fx-min-height: 26;
+    -fx-max-width: 26;
+    -fx-max-height: 26;
+    -fx-padding: 0;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-border-color: transparent;
+    -fx-border-width: 2.5;
+}
+
+.color-swatch:hover {
+    -fx-border-color: -dh-sub;
+}
+
+.color-swatch:selected {
+    -fx-border-color: -dh-text;
+}
+
+.icon-swatch {
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-padding: 0;
+    -fx-background-color: -dh-surface-alt;
+    -fx-text-fill: -dh-text;
+    -fx-background-radius: 9;
+    -fx-font-size: 13px;
+}
+
+.icon-swatch:hover {
+    -fx-background-color: -dh-accent-soft;
+}
+
+.icon-swatch:selected {
+    -fx-background-color: -dh-accent;
+    -fx-text-fill: -dh-on-accent;
+    -fx-font-weight: bold;
+}
+
+/* ------------------------------------------------ 滚动条 */
+
+.dh-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+}
+
+.dh-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.dh-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10;
+    -fx-padding: 0 0 0 2;
+}
+
+.dh-scroll .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-pref-height: 10;
+}
+
+.dh-scroll .scroll-bar .thumb {
+    -fx-background-color: -dh-border;
+    -fx-background-radius: 999;
+}
+
+.dh-scroll .scroll-bar .thumb:hover {
+    -fx-background-color: -dh-sub;
+}
+
+.dh-scroll .scroll-bar .increment-button,
+.dh-scroll .scroll-bar .decrement-button {
+    -fx-opacity: 0;
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+}
+
+.dh-scroll .scroll-bar .increment-arrow,
+.dh-scroll .scroll-bar .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
+
+.dh-scroll .corner {
+    -fx-background-color: transparent;
+}
+
+/* ------------------------------------------------ 对话框 / 菜单 / 提示 */
+
+.dh-dialog {
+    -fx-background-color: -dh-surface;
+}
+
+.dh-dialog > .content {
+    -fx-background-color: transparent;
+}
+
+.dh-dialog > .header-panel {
+    -fx-background-color: -dh-surface-alt;
+}
+
+.dh-dialog > .header-panel .label {
+    -fx-text-fill: -dh-text;
+    -fx-font-size: 13px;
+}
+
+.dh-dialog .content.label {
+    -fx-text-fill: -dh-text;
+    -fx-font-size: 12.5px;
+}
+
+.dh-dialog .button {
+    -fx-background-color: -dh-surface-alt;
+    -fx-text-fill: -dh-text;
+    -fx-background-radius: 9;
+    -fx-padding: 7 18 7 18;
+}
+
+.dh-dialog .button:hover {
+    -fx-background-color: -dh-accent-soft;
+    -fx-text-fill: -dh-accent;
+}
+
+.dh-dialog .button:default {
+    -fx-background-color: -dh-accent;
+    -fx-text-fill: -dh-on-accent;
+    -fx-font-weight: bold;
+}
+
+.dh-dialog .button:default:hover {
+    -fx-background-color: -dh-accent-hover;
+}
+
+.dh-dialog .text-field {
+    -fx-background-color: -dh-surface-alt;
+    -fx-text-fill: -dh-text;
+    -fx-prompt-text-fill: -dh-sub;
+    -fx-background-radius: 9;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-padding: 8 11 8 11;
+}
+
+.dh-dialog .text-field:focused {
+    -fx-border-color: -dh-accent;
+}
+
+.dh-date-picker {
+    -fx-background-color: -dh-surface-alt;
+    -fx-background-radius: 9;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-padding: 0;
+}
+
+.dh-date-picker .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: -dh-text;
+    -fx-prompt-text-fill: -dh-sub;
+    -fx-padding: 6 8 6 10;
+}
+
+.dh-date-picker .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.dh-date-picker .arrow-button .arrow {
+    -fx-background-color: -dh-sub;
+}
+
+.date-picker-popup {
+    -fx-background-color: -dh-surface;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: -dh-surface-alt;
+}
+
+.date-picker-popup > .month-year-pane .label {
+    -fx-text-fill: -dh-text;
+}
+
+.date-picker-popup .day-name-cell {
+    -fx-text-fill: -dh-sub;
+    -fx-font-size: 10px;
+}
+
+.date-picker-popup .day-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -dh-text;
+    -fx-background-radius: 7;
+}
+
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: -dh-accent-soft;
+}
+
+.date-picker-popup .selected {
+    -fx-background-color: -dh-accent;
+    -fx-text-fill: -dh-on-accent;
+}
+
+.date-picker-popup .today {
+    -fx-border-color: -dh-amber;
+    -fx-border-radius: 7;
+}
+
+.context-menu {
+    -fx-background-color: -dh-surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -dh-border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 20, 0.15, 0, 8);
+}
+
+.menu-item {
+    -fx-padding: 7 18 7 14;
+    -fx-background-radius: 7;
+}
+
+.menu-item .label {
+    -fx-text-fill: -dh-text;
+    -fx-font-size: 12.5px;
+}
+
+.menu-item:focused {
+    -fx-background-color: -dh-accent-soft;
+}
+
+.menu-item:focused .label {
+    -fx-text-fill: -dh-accent;
+}
+
+.tooltip {
+    -fx-background-color: -dh-text;
+    -fx-text-fill: -dh-bg;
+    -fx-background-radius: 8;
+    -fx-padding: 6 10 6 10;
+    -fx-font-size: 11.5px;
+}
